@@ -1,0 +1,196 @@
+{
+  "format": "eluqen-shift-calendar-backup",
+  "version": 1,
+  "hijriOffset": 0,
+  "plans": [
+    {
+      "company": "جنرال",
+      "team": "روزکار",
+      "anchorJdn": 2458564,
+      "pattern": "O,O,D,D,D,D,D",
+      "active": false
+    },
+    {
+      "company": "ذوب آهن",
+      "team": "A",
+      "anchorJdn": 2458564,
+      "pattern": "D,D,E,E,O,N,N,O",
+      "active": false
+    },
+    {
+      "company": "ذوب آهن",
+      "team": "B",
+      "anchorJdn": 2458566,
+      "pattern": "D,D,E,E,O,N,N,O",
+      "active": false
+    },
+    {
+      "company": "ذوب آهن",
+      "team": "C",
+      "anchorJdn": 2458568,
+      "pattern": "D,D,E,E,O,N,N,O",
+      "active": false
+    },
+    {
+      "company": "ذوب آهن",
+      "team": "D",
+      "anchorJdn": 2458570,
+      "pattern": "D,D,E,E,O,N,N,O",
+      "active": false
+    },
+    {
+      "company": "فولاد مبارکه",
+      "team": "A",
+      "anchorJdn": 2458564,
+      "pattern": "D,N,O,O",
+      "active": false
+    },
+    {
+      "company": "فولاد مبارکه",
+      "team": "B",
+      "anchorJdn": 2458566,
+      "pattern": "D,N,O,O",
+      "active": false
+    },
+    {
+      "company": "فولاد مبارکه",
+      "team": "C",
+      "anchorJdn": 2458567,
+      "pattern": "D,N,O,O",
+      "active": false
+    },
+    {
+      "company": "فولاد مبارکه",
+      "team": "D",
+      "anchorJdn": 2458565,
+      "pattern": "D,N,O,O",
+      "active": false
+    },
+    {
+      "company": "مانا",
+      "team": "A",
+      "anchorJdn": 2461374,
+      "pattern": "D,D,D,E,E,E,N,N,N,O,O,O",
+      "active": false
+    },
+    {
+      "company": "مانا",
+      "team": "B",
+      "anchorJdn": 2461371,
+      "pattern": "D,D,D,E,E,E,N,N,N,O,O,O",
+      "active": false
+    },
+    {
+      "company": "مانا",
+      "team": "C",
+      "anchorJdn": 2461368,
+      "pattern": "D,D,D,E,E,E,N,N,N,O,O,O",
+      "active": false
+    },
+    {
+      "company": "مانا",
+      "team": "D",
+      "anchorJdn": 2461365,
+      "pattern": "D,D,D,E,E,E,N,N,N,O,O,O",
+      "active": true
+    },
+    {
+      "company": "پلی اکریل ایران",
+      "team": "A",
+      "anchorJdn": 2458568,
+      "pattern": "D,D,E,E,O,N,N,O",
+      "active": false
+    },
+    {
+      "company": "پلی اکریل ایران",
+      "team": "B",
+      "anchorJdn": 2458564,
+      "pattern": "D,D,E,E,O,N,N,O",
+      "active": false
+    },
+    {
+      "company": "پلی اکریل ایران",
+      "team": "C",
+      "anchorJdn": 2458570,
+      "pattern": "D,D,E,E,O,N,N,O",
+      "active": false
+    },
+    {
+      "company": "پلی اکریل ایران",
+      "team": "D",
+      "anchorJdn": 2458566,
+      "pattern": "D,D,E,E,O,N,N,O",
+      "active": false
+    }
+  ],
+  "cardex": [],
+  "colleagues": [],
+  "events": [],
+  "settings": {
+    "autoAppUpdate": true,
+    "autoDataUpdate": true,
+    "updateNetwork": "any",
+    "updateSource": "google_play",
+    "defaultScreen": "calendar",
+    "excludeLunchHour": false,
+    "reminderEnabled": false,
+    "reminderLeadMinutes": 30,
+    "reminderSound": true,
+    "reminderVibration": true,
+    "reminderZone": "device",
+    "widgetTheme": "dark",
+    "widgetShowGroups": true,
+    "widgetShowNext": true
+  },
+  "shiftTypes": {
+    "version": 1,
+    "profiles": [
+      {
+        "code": "D",
+        "title": "روزکار",
+        "shortTitle": "ر",
+        "startMinute": 360,
+        "endMinute": 840,
+        "color": -2583505,
+        "working": true,
+        "reminder": true
+      },
+      {
+        "code": "E",
+        "title": "عصرکار",
+        "shortTitle": "ع",
+        "startMinute": 840,
+        "endMinute": 1320,
+        "color": -3583110,
+        "working": true,
+        "reminder": true
+      },
+      {
+        "code": "N",
+        "title": "شبکار",
+        "shortTitle": "ش",
+        "startMinute": 1320,
+        "endMinute": 360,
+        "color": -11311161,
+        "working": true,
+        "reminder": true
+      },
+      {
+        "code": "O",
+        "title": "استراحت",
+        "shortTitle": "ا",
+        "startMinute": -1,
+        "endMinute": -1,
+        "color": -15237511,
+        "working": false,
+        "reminder": false
+      }
+    ]
+  },
+  "personalPlanner": {
+    "items": [],
+    "next": 1,
+    "shiftAudio": {}
+  },
+  "notebook": []
+}
