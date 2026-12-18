@@ -10,7 +10,7 @@ object Credits {
     const val CREATOR = "ساخته‌شده توسط ساختگاه ۵۶_۵۷"
     const val TELEGRAM = "@Mahdi_karimi_75"
     const val TELEGRAM_URL = "https://t.me/Mahdi_karimi_75"
-    const val VERSION = "1.1.0"
+    const val VERSION = "2.0.0"
 }
 
 fun openUrl(context: Context, url: String) {

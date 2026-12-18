@@ -9,35 +9,35 @@
         android:fillColor="#FFFDF8"
         android:pathData="M36,30 h36 a5,5 0 0 1 5,5 v40 a5,5 0 0 1 -5,5 h-36 a5,5 0 0 1 -5,-5 v-40 a5,5 0 0 1 5,-5 z" />
 
-    <!-- header band -->
+    <!-- header band: navy -->
     <path
-        android:fillColor="#0F5F52"
+        android:fillColor="#203A63"
         android:pathData="M36,30 h36 a5,5 0 0 1 5,5 v7 h-46 v-7 a5,5 0 0 1 5,-5 z" />
 
     <!-- binder rings -->
     <path
-        android:fillColor="#0F5F52"
+        android:fillColor="#203A63"
         android:pathData="M41,23 h4 v9 h-4 z" />
     <path
-        android:fillColor="#0F5F52"
+        android:fillColor="#203A63"
         android:pathData="M63,23 h4 v9 h-4 z" />
 
     <!-- shift dots: day / evening / night -->
     <path
-        android:fillColor="#0F5F52"
+        android:fillColor="#FFB457"
         android:pathData="M47,52 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" />
     <path
-        android:fillColor="#E8A33D"
+        android:fillColor="#A36BD2"
         android:pathData="M60,52 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" />
     <path
-        android:fillColor="#6A62B5"
+        android:fillColor="#6378D9"
         android:pathData="M73,52 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" />
 
     <!-- text lines -->
     <path
-        android:fillColor="#D5DED9"
+        android:fillColor="#D7E2EF"
         android:pathData="M40,65 h28 a2,2 0 0 1 0,4 h-28 a2,2 0 0 1 0,-4 z" />
     <path
-        android:fillColor="#D5DED9"
+        android:fillColor="#108B86"
         android:pathData="M40,73 h18 a2,2 0 0 1 0,4 h-18 a2,2 0 0 1 0,-4 z" />
 </vector>

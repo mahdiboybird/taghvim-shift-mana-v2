@@ -82,9 +82,10 @@ fun MonthCard(engine: ShiftEngine, plan: Plan, backup: Backup, now: LocalDateTim
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 14.dp)) {
 
@@ -123,9 +124,7 @@ fun MonthCard(engine: ShiftEngine, plan: Plan, backup: Backup, now: LocalDateTim
                 }
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp),
-            ) {
+            Row(modifier = Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 4.dp)) {
                 Jalali.WEEKDAY_SHORT.forEachIndexed { index, label ->
                     Text(
                         text = label,
@@ -133,7 +132,7 @@ fun MonthCard(engine: ShiftEngine, plan: Plan, backup: Backup, now: LocalDateTim
                         textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.labelSmall,
                         color = if (index == 6) {
-                            MaterialTheme.colorScheme.error.copy(alpha = 0.8f)
+                            MaterialTheme.colorScheme.error.copy(alpha = 0.85f)
                         } else {
                             MaterialTheme.colorScheme.onSurfaceVariant
                         },
@@ -176,7 +175,7 @@ fun MonthCard(engine: ShiftEngine, plan: Plan, backup: Backup, now: LocalDateTim
                                 Modifier
                                     .size(7.dp)
                                     .clip(CircleShape)
-                                    .background(shiftAccent(type).copy(alpha = if (type.working) 1f else 0.4f)),
+                                    .background(shiftAccent(type).copy(alpha = if (type.working) 1f else 0.45f)),
                             )
                             Spacer(Modifier.width(4.dp))
                             Text(
@@ -203,8 +202,8 @@ fun MonthCard(engine: ShiftEngine, plan: Plan, backup: Backup, now: LocalDateTim
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f))
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
                     .padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -243,13 +242,13 @@ fun MonthCard(engine: ShiftEngine, plan: Plan, backup: Backup, now: LocalDateTim
 private fun MonthNavButton(icon: ImageVector, label: String, onClick: () -> Unit) {
     Surface(
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
     ) {
         IconButton(onClick = onClick, modifier = Modifier.size(40.dp)) {
             Icon(
                 imageVector = icon,
                 contentDescription = label,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = MaterialTheme.colorScheme.primary,
             )
         }
     }
@@ -265,15 +264,15 @@ private fun DayCell(
     onClick: () -> Unit,
 ) {
     val accent = shiftAccent(type)
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(12.dp)
     val background = when {
-        isSelected -> accent.copy(alpha = 0.13f)
+        isSelected -> accent.copy(alpha = 0.14f)
         isToday -> MaterialTheme.colorScheme.primary.copy(alpha = 0.07f)
         else -> Color.Transparent
     }
     val border = when {
-        isSelected -> BorderStroke(1.5.dp, accent.copy(alpha = 0.8f))
-        isToday -> BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f))
+        isSelected -> BorderStroke(1.5.dp, accent.copy(alpha = 0.85f))
+        isToday -> BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
         else -> null
     }
 
@@ -304,7 +303,7 @@ private fun DayCell(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(5.dp))
-                        .background(accent.copy(alpha = 0.18f))
+                        .background(accent.copy(alpha = 0.20f))
                         .padding(horizontal = 6.dp, vertical = 1.dp),
                 ) {
                     Text(
