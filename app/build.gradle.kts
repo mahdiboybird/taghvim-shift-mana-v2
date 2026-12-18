@@ -12,16 +12,29 @@ android {
         applicationId = "ir.sakhtgah56.taghvimshift"
         minSdk = 26
         targetSdk = 34
-        versionCode = 3
-        versionName = "2.0.0"
+        versionCode = 4
+        versionName = "2.0.1"
 
         vectorDrawables {
             useSupportLibrary = true
         }
     }
 
+    signingConfigs {
+        create("stable") {
+            storeFile = rootProject.file("keystore/taghvim-debug.jks")
+            storePassword = "taghvim123"
+            keyAlias = "taghvim"
+            keyPassword = "taghvim123"
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("stable")
+        }
         release {
+            signingConfig = signingConfigs.getByName("stable")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

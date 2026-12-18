@@ -13,3 +13,5 @@ out/
 local.properties
 *.jks
 *.keystore
+# کلید امضای ثابت (دیباگ) برای به‌روزرسانی راحت APK
+!keystore/taghvim-debug.jks
