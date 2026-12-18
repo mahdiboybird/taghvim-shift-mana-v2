@@ -90,7 +90,11 @@ object BackupParser {
                 }
             }
 
-        if (plans.isEmpty()) null else Backup(plans = plans, shiftTypes = types, raw = json)
+        // این اپ مخصوص «مانا» است؛ اگر پشتیبان تازه بود، بقیهٔ شرکت‌ها نادیده گرفته می‌شوند.
+        val manaOnly = plans.filter { it.company.contains("مانا") }
+        val finalPlans = if (manaOnly.isNotEmpty()) manaOnly else plans
+
+        if (finalPlans.isEmpty()) null else Backup(plans = finalPlans, shiftTypes = types, raw = json)
     }.getOrNull()
 
     private const val UNKNOWN_COLOR = -7829368 // 0xFF888888

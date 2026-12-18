@@ -1,7 +1,10 @@
 package ir.sakhtgah56.taghvimshift.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,7 +25,9 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -42,7 +48,7 @@ import ir.sakhtgah56.taghvimshift.domain.Jalali
 import ir.sakhtgah56.taghvimshift.domain.ShiftEngine
 import java.time.LocalDateTime
 
-private data class DayCellData(val jdn: Int, val day: Int, val code: String)
+private data class CalendarCell(val jdn: Int, val day: Int, val code: String)
 
 @Composable
 fun MonthCard(engine: ShiftEngine, plan: Plan, backup: Backup, now: LocalDateTime) {
@@ -62,7 +68,7 @@ fun MonthCard(engine: ShiftEngine, plan: Plan, backup: Backup, now: LocalDateTim
                 null
             } else {
                 val jdn = Jalali.jdnOf(year, month, day)
-                DayCellData(jdn = jdn, day = day, code = engine.shiftCode(plan, jdn))
+                CalendarCell(jdn = jdn, day = day, code = engine.shiftCode(plan, jdn))
             }
         }
     }
@@ -76,38 +82,61 @@ fun MonthCard(engine: ShiftEngine, plan: Plan, backup: Backup, now: LocalDateTim
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(26.dp),
+        shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
-        Column(Modifier.padding(horizontal = 12.dp, vertical = 12.dp)) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 14.dp)) {
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconButton(onClick = { goToMonth(-1) }) {
-                    Icon(Icons.Default.KeyboardArrowRight, contentDescription = "ماه قبل")
-                }
-                Text(
-                    text = "${Jalali.MONTH_NAMES[month - 1]} ${year.toFa()}",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                MonthNavButton(Icons.Default.KeyboardArrowRight, "ماه قبل") { goToMonth(-1) }
+                Column(
                     modifier = Modifier.weight(1f),
-                    textAlign = TextAlign.Center,
-                )
-                IconButton(onClick = { goToMonth(1) }) {
-                    Icon(Icons.Default.KeyboardArrowLeft, contentDescription = "ماه بعد")
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(
+                        text = "${Jalali.MONTH_NAMES[month - 1]} ${year.toFa()}",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        text = "${Jalali.daysInMonth(year, month).toFa()} روز",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                MonthNavButton(Icons.Default.KeyboardArrowLeft, "ماه بعد") { goToMonth(1) }
+            }
+
+            if (monthOffset != 0) {
+                TextButton(
+                    onClick = {
+                        monthOffset = 0
+                        selectedJdn = todayJdn
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text("برو به امروز", style = MaterialTheme.typography.labelSmall)
                 }
             }
 
-            Row(Modifier.fillMaxWidth().padding(top = 2.dp)) {
-                Jalali.WEEKDAY_SHORT.forEach { label ->
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp),
+            ) {
+                Jalali.WEEKDAY_SHORT.forEachIndexed { index, label ->
                     Text(
                         text = label,
                         modifier = Modifier.weight(1f),
                         textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (index == 6) {
+                            MaterialTheme.colorScheme.error.copy(alpha = 0.8f)
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
                     )
                 }
             }
@@ -131,31 +160,62 @@ fun MonthCard(engine: ShiftEngine, plan: Plan, backup: Backup, now: LocalDateTim
                 }
             }
 
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                listOf("D", "E", "N", "O").forEach { code ->
+                    val type = backup.type(code)
+                    if (type != null) {
+                        Row(
+                            modifier = Modifier.weight(1f),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(
+                                Modifier
+                                    .size(7.dp)
+                                    .clip(CircleShape)
+                                    .background(shiftAccent(type).copy(alpha = if (type.working) 1f else 0.4f)),
+                            )
+                            Spacer(Modifier.width(4.dp))
+                            Text(
+                                text = type.title,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                }
+            }
+
             HorizontalDivider(
-                modifier = Modifier.padding(vertical = 10.dp),
+                modifier = Modifier.padding(vertical = 12.dp),
                 color = MaterialTheme.colorScheme.outlineVariant,
             )
 
             val selected = engine.dayShift(plan, selectedJdn)
             val selectedType = selected.type
-            val accent = shiftColor(selectedType?.color ?: 0xFF8F9993.toInt())
+            val accent = shiftAccent(selectedType)
+            val position = engine.positionInCycle(plan, selectedJdn)
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f))
+                    .padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Box(
-                    modifier = Modifier
-                        .size(38.dp)
-                        .clip(CircleShape)
-                        .background(accent.copy(alpha = 0.16f)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = selectedType?.shortTitle ?: "؟",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = accent,
-                    )
-                }
-                Spacer(Modifier.width(12.dp))
+                    Modifier
+                        .width(4.dp)
+                        .height(38.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(accent),
+                )
+                Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
                         text = jdateLabel(selectedJdn),
@@ -164,51 +224,66 @@ fun MonthCard(engine: ShiftEngine, plan: Plan, backup: Backup, now: LocalDateTim
                     )
                     Text(
                         text = if (selectedType != null && selectedType.working) {
-                            "${selectedType.title} · ${shiftTimeRange(selectedType.startMinute, selectedType.endMinute)}"
+                            "${selectedType.title} · " +
+                                shiftTimeRange(selectedType.startMinute, selectedType.endMinute) +
+                                " · روز ${position.toFa()} از ${plan.cycleLength.toFa()}"
                         } else {
-                            "استراحت"
+                            "استراحت · روز ${position.toFa()} از ${plan.cycleLength.toFa()}"
                         },
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                Text(
-                    text = "روز ${engine.positionInCycle(plan, selectedJdn).toFa()} از ${plan.cycleLength.toFa()}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
         }
     }
 }
 
 @Composable
+private fun MonthNavButton(icon: ImageVector, label: String, onClick: () -> Unit) {
+    Surface(
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+    ) {
+        IconButton(onClick = onClick, modifier = Modifier.size(40.dp)) {
+            Icon(
+                imageVector = icon,
+                contentDescription = label,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
 private fun DayCell(
-    cell: DayCellData,
+    cell: CalendarCell,
     type: ShiftType?,
     isToday: Boolean,
     isSelected: Boolean,
     isFriday: Boolean,
     onClick: () -> Unit,
 ) {
-    val accent = shiftColor(type?.color ?: 0xFF8F9993.toInt())
+    val accent = shiftAccent(type)
+    val shape = RoundedCornerShape(14.dp)
     val background = when {
-        isSelected -> MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
-        isToday -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
+        isSelected -> accent.copy(alpha = 0.13f)
+        isToday -> MaterialTheme.colorScheme.primary.copy(alpha = 0.07f)
         else -> Color.Transparent
     }
-    val dayColor = when {
-        isToday -> MaterialTheme.colorScheme.primary
-        isFriday -> MaterialTheme.colorScheme.error
-        else -> MaterialTheme.colorScheme.onSurface
+    val border = when {
+        isSelected -> BorderStroke(1.5.dp, accent.copy(alpha = 0.8f))
+        isToday -> BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f))
+        else -> null
     }
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(2.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(shape)
             .background(background)
+            .then(if (border != null) Modifier.border(border, shape) else Modifier)
             .clickable(onClick = onClick)
             .padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -217,25 +292,36 @@ private fun DayCell(
             text = cell.day.toFa(),
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = if (isToday || isSelected) FontWeight.Bold else FontWeight.Normal,
-            color = dayColor,
+            color = when {
+                isToday -> MaterialTheme.colorScheme.primary
+                isFriday -> MaterialTheme.colorScheme.error
+                else -> MaterialTheme.colorScheme.onSurface
+            },
         )
-        Spacer(Modifier.height(5.dp))
-        if (type != null) {
-            Box(
-                Modifier
-                    .size(7.dp)
-                    .clip(CircleShape)
-                    .background(accent),
-            )
-        } else {
-            Spacer(Modifier.height(7.dp))
+        Spacer(Modifier.height(4.dp))
+        Box(Modifier.height(16.dp), contentAlignment = Alignment.Center) {
+            if (type != null && type.working) {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(5.dp))
+                        .background(accent.copy(alpha = 0.18f))
+                        .padding(horizontal = 6.dp, vertical = 1.dp),
+                ) {
+                    Text(
+                        text = type.shortTitle,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = accent,
+                        fontWeight = FontWeight.Medium,
+                    )
+                }
+            } else {
+                Box(
+                    Modifier
+                        .size(5.dp)
+                        .clip(CircleShape)
+                        .background(accent.copy(alpha = 0.45f)),
+                )
+            }
         }
-        Spacer(Modifier.height(3.dp))
-        Text(
-            text = type?.shortTitle ?: "",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-        )
     }
 }
