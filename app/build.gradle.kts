@@ -12,19 +12,8 @@ android {
         applicationId = "ir.sakhtgah56.taghvimshift"
         minSdk = 26
         targetSdk = 34
-        versionCode = 9
-        versionName = "2.2.2"
-
-        buildConfigField(
-            "String",
-            "TRACKER_URL",
-            "\"${project.findProperty("trackerBaseUrl") ?: ""}\"",
-        )
-        buildConfigField(
-            "String",
-            "TRACKER_KEY",
-            "\"${project.findProperty("trackerKey") ?: ""}\"",
-        )
+        versionCode = 10
+        versionName = "2.3.0"
 
         vectorDrawables {
             useSupportLibrary = true
@@ -65,7 +54,7 @@ android {
 
     buildFeatures {
         compose = true
-        buildConfig = true
+
     }
 
     packaging {

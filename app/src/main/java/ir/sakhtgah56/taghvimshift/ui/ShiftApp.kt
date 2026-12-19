@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.List
-import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
@@ -39,7 +38,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ir.sakhtgah56.taghvimshift.ShiftViewModel
-import ir.sakhtgah56.taghvimshift.data.TrackerClient
 import ir.sakhtgah56.taghvimshift.domain.Jalali
 import ir.sakhtgah56.taghvimshift.ui.theme.Palette
 import kotlinx.coroutines.delay
@@ -51,7 +49,6 @@ fun ShiftApp(vm: ShiftViewModel = viewModel()) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
-    val tracker = remember { TrackerClient(context) }
 
     val backup = vm.backup
     val plan = vm.plan
@@ -108,13 +105,6 @@ fun ShiftApp(vm: ShiftViewModel = viewModel()) {
                 NavigationBarItem(
                     selected = tab == 2,
                     onClick = { tab = 2 },
-                    icon = { Icon(Icons.Default.LocationOn, contentDescription = null) },
-                    label = { Text("موقعیت") },
-                    colors = navItemColors(),
-                )
-                NavigationBarItem(
-                    selected = tab == 3,
-                    onClick = { tab = 3 },
                     icon = { Icon(Icons.Default.Settings, contentDescription = null) },
                     label = { Text("تنظیمات") },
                     colors = navItemColors(),
@@ -139,17 +129,13 @@ fun ShiftApp(vm: ShiftViewModel = viewModel()) {
                         plan = plan,
                         backup = backup,
                         now = now,
-                        onSettings = { tab = 3 },
+                        onSettings = { tab = 2 },
                     )
                     1 -> ShiftsScreen(
                         backup = backup,
                         plan = plan,
                         engine = engine,
                         todayJdn = todayJdn,
-                    )
-                    2 -> LocationScreen(
-                        tracker = tracker,
-                        onOpenPanel = { openUrl(context, tracker.panelUrl) },
                     )
                     else -> SettingsScreen(
                         backup = backup,
