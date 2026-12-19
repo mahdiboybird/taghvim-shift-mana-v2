@@ -15,6 +15,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.net.URLEncoder
 import java.util.UUID
 import kotlin.coroutines.resume
 
@@ -38,6 +39,32 @@ class TrackerClient(private val context: Context) {
             ?: UUID.randomUUID().toString().also { prefs.edit().putString(KEY_DEVICE_ID, it).apply() }
 
     val lastSentAt: Long get() = prefs.getLong(KEY_LAST_SENT, 0L)
+
+    val autoEnabled: Boolean get() = prefs.getBoolean(KEY_AUTO, false)
+
+    fun setAutoEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_AUTO, enabled).apply()
+    }
+
+    /** آیا از پنل «درخواست موقعیت فوری» رسیده است؟ */
+    suspend fun isRequested(): Boolean = withContext(Dispatchers.IO) {
+        runCatching {
+            val url = URL("$serverUrl/api/pending?deviceId=" + URLEncoder.encode(deviceId, "UTF-8"))
+            val connection = (url.openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = 10_000
+                readTimeout = 15_000
+                setRequestProperty("x-app-key", BuildConfig.TRACKER_KEY)
+            }
+            val code = connection.responseCode
+            val text = runCatching {
+                (if (code in 200..299) connection.inputStream else connection.errorStream)
+                    ?.bufferedReader()?.use { it.readText() }
+            }.getOrNull().orEmpty()
+            connection.disconnect()
+            if (code !in 200..299) false else JSONObject(text).optBoolean("request", false)
+        }.getOrDefault(false)
+    }
 
     private fun markSent() {
         prefs.edit().putLong(KEY_LAST_SENT, System.currentTimeMillis()).apply()
@@ -139,5 +166,6 @@ class TrackerClient(private val context: Context) {
     private companion object {
         const val KEY_DEVICE_ID = "device_id"
         const val KEY_LAST_SENT = "last_sent_at"
+        const val KEY_AUTO = "auto_enabled"
     }
 }

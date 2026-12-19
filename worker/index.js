@@ -36,6 +36,8 @@ export default {
     try {
       if (url.pathname === "/" && request.method === "GET") return dashboard(env);
       if (url.pathname === "/api/checkin" && request.method === "POST") return await checkin(request, env);
+      if (url.pathname === "/api/pending" && request.method === "GET") return await pending(url, request, env);
+      if (url.pathname === "/api/request" && request.method === "POST") return await requestLocation(url, request, env);
       if (url.pathname === "/api/devices" && request.method === "GET") return await devices(url, env);
       if (url.pathname === "/api/locations" && request.method === "GET") return await locations(url, env);
       return json({ ok: false, error: "not_found" }, 404);
@@ -86,7 +88,8 @@ async function checkin(request, env) {
        last_seen = excluded.last_seen,
        last_lat = excluded.last_lat,
        last_lon = excluded.last_lon,
-       last_accuracy = excluded.last_accuracy`,
+       last_accuracy = excluded.last_accuracy,
+       pending_request = 0`,
   )
     .bind(
       deviceId,
@@ -127,8 +130,50 @@ async function devices(url, env) {
   const list = (rows.results || []).map((d) => ({
     ...d,
     online: now - d.last_seen < ONLINE_WINDOW,
+    pending: d.pending_request > 0,
   }));
   return json({ ok: true, now, total, max: MAX_LOCATIONS, devices: list });
+}
+
+/** اپ هر چند ثانیه این را می‌پرسد تا ببیند درخواست فوری از پنل آمده یا نه. */
+async function pending(url, request, env) {
+  if (request.headers.get("x-app-key") !== env.APP_KEY) {
+    return json({ ok: false, error: "unauthorized" }, 401);
+  }
+  const deviceId = str(url.searchParams.get("deviceId"), 64);
+  if (!deviceId) return json({ ok: false, error: "deviceId_required" }, 400);
+
+  const row = await env.DB.prepare("SELECT pending_request FROM devices WHERE device_id = ?")
+    .bind(deviceId)
+    .first();
+  return json({
+    ok: true,
+    request: !!(row && row.pending_request > 0),
+    requestedAt: row && row.pending_request ? row.pending_request : 0,
+  });
+}
+
+/** پنل با کلید مدیریت درخواست موقعیت فوری می‌دهد. */
+async function requestLocation(url, request, env) {
+  if (url.searchParams.get("k") !== env.ADMIN_KEY) {
+    return json({ ok: false, error: "unauthorized" }, 401);
+  }
+  let body = {};
+  try {
+    body = await request.json();
+  } catch {
+    body = {};
+  }
+  const deviceId = str(body.deviceId, 64);
+  if (!deviceId) return json({ ok: false, error: "deviceId_required" }, 400);
+
+  const now = Math.floor(Date.now() / 1000);
+  const res = await env.DB.prepare("UPDATE devices SET pending_request = ? WHERE device_id = ?")
+    .bind(now, deviceId)
+    .run();
+  const changed = res.meta ? res.meta.changes : 0;
+  if (!changed) return json({ ok: false, error: "device_not_found" }, 404);
+  return json({ ok: true, requestedAt: now });
 }
 
 async function locations(url, env) {
@@ -233,15 +278,20 @@ window.load = load;
 
 function render(data){
   const devs = data.devices || [];
-  const online = devs.filter(d => d.online).length;
+  const online = devs.filter(function(d){ return d.online; }).length;
   let html = '<div class="card row"><div class="grow"><div class="model">' + fa(devs.length) + ' دستگاه ثبت‌شده</div>' +
     '<div class="muted">' + fa(online) + ' آنلاین · ' + fa(data.total) + ' از ' + fa(MAX) + ' موقعیت ذخیره‌شده</div></div>' +
     '<button onclick="load()">به‌روزرسانی</button></div>';
 
-  if (!devs.length) html += '<div class="card muted">هنوز دستگاهی موقعیت نفرستاده است.</div>';
+  if (!devs.length) html += '<div class="card muted">هنوز دستگاهی ثبت نشده است؛ در اپ تب «موقعیت» را باز کن و ارسال خودکار را روشن کن.</div>';
 
   for (const d of devs){
-    const map = "https://maps.google.com/?q=" + d.last_lat + "," + d.last_lon;
+    const lat = (d.last_lat === null || d.last_lat === undefined) ? null : d.last_lat;
+    const lon = (d.last_lon === null || d.last_lon === undefined) ? null : d.last_lon;
+    const map = lat === null ? "" : "https://maps.google.com/?q=" + lat + "," + lon;
+    const coords = lat === null ? "بدون مختصات" : (fa(lat.toFixed(5)) + " , " + fa(lon.toFixed(5)));
+    const pending = d.pending ? '<span style="color:#b26b00;font-weight:700">در انتظار ارسال…</span>' : "";
+
     html += '<div class="card">' +
       '<div class="row"><span class="dot ' + (d.online ? 'on' : '') + '"></span>' +
       '<div class="grow"><div class="model">' + esc(d.model || d.device_name || d.device_id) + '</div>' +
@@ -249,19 +299,33 @@ function render(data){
       '<span class="badge ' + (d.online ? 'on' : '') + '">' + (d.online ? "آنلاین" : "آفلاین") + '</span></div>' +
       '<div class="meta"><span>آخرین ارسال: ' + ago(d.last_seen) + '</span>' +
       '<span>دقت: ' + (d.last_accuracy ? fa(Math.round(d.last_accuracy)) + " متر" : "نامشخص") + '</span>' +
-      '<span>نسخه اپ: ' + esc(d.app_version || "?") + '</span></div>' +
-      '<div class="row" style="margin-top:12px"><a class="btn" href="' + map + '" target="_blank" rel="noopener">نمایش روی نقشه</a>' +
+      '<span>نسخه اپ: ' + esc(d.app_version || "?") + '</span>' + pending + '</div>' +
+      '<div class="row" style="margin-top:12px">' +
+      '<button class="btn req" data-id="' + esc(d.device_id) + '">درخواست موقعیت</button>' +
+      (map ? '<a class="btn ghost" href="' + map + '" target="_blank" rel="noopener">نمایش روی نقشه</a>' : '') +
       '<a class="btn ghost" href="/api/locations?k=' + encodeURIComponent(key) + '&deviceId=' + encodeURIComponent(d.device_id) + '" target="_blank">تاریخچه</a>' +
-      '<span class="muted">' + fa(d.last_lat.toFixed(5)) + ' , ' + fa(d.last_lon.toFixed(5)) + '</span></div>' +
+      '<span class="muted">' + coords + '</span></div>' +
       '</div>';
   }
 
-  html += '<div class="card row"><span class="muted grow">به‌روزرسانی خودکار هر ۳۰ ثانیه</span>' +
+  html += '<div class="card row"><span class="muted grow">به‌روزرسانی خودکار هر ۱۵ ثانیه</span>' +
     '<button class="ghost" onclick="logout()" style="background:#eef4fb;color:#203a63">خروج</button></div>';
 
   app.innerHTML = html;
+  app.querySelectorAll(".req").forEach(function(b){ b.onclick = function(){ requestNow(b.getAttribute("data-id")); }; });
   clearTimeout(timer);
-  timer = setTimeout(load, 30000);
+  timer = setTimeout(load, 15000);
+}
+
+async function requestNow(id){
+  const r = await fetch("/api/request?k=" + encodeURIComponent(key), {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ deviceId: id })
+  });
+  const j = await r.json();
+  if (!j.ok) { alert("درخواست ثبت نشد: " + (j.error || "خطا")); return; }
+  load();
 }
 window.logout = () => { localStorage.removeItem(STORE); key = ""; clearTimeout(timer); login(); };
 
