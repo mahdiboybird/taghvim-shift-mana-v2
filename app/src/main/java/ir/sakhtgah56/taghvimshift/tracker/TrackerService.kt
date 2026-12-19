@@ -27,9 +27,8 @@ import java.util.Locale
 
 /**
  * سرویس اعلام‌شدهٔ ارسال موقعیت.
- * - هر ۵ دقیقه یک بار موقعیت را می‌فرستد.
- * - هر ۳۰ ثانیه از سرور می‌پرسد «درخواست فوری» آمده یا نه؛ اگر آمده، همان لحظه می‌فرستد.
- * همیشه با نوتیفیکیشن دائمی اجرا می‌شود؛ هیچ حالت مخفی ندارد.
+ * هر ۳۰ ثانیه از سرور می‌پرسد «درخواست موقعیت» آمده یا نه؛ فقط وقتی درخواست باشد
+ * موقعیت را یک بار می‌فرستد. هیچ ارسال خودسرانه‌ای ندارد و همیشه با نوتیفیکیشن دائمی اجرا می‌شود.
  */
 class TrackerService : Service() {
 
@@ -71,11 +70,9 @@ class TrackerService : Service() {
             return
         }
 
-        val requested = client.isRequested()
-        val due = System.currentTimeMillis() - client.lastSentAt >= AUTO_SEND_INTERVAL_MS
-        if (!requested && !due) return
+        if (!client.isRequested()) return
 
-        update(if (requested) "درخواست فوری؛ در حال گرفتن موقعیت…" else "ارسال دوره‌ای…")
+        update("درخواست از پنل رسید؛ در حال گرفتن موقعیت…")
 
         val location = client.currentLocation()
         if (location == null) {
@@ -136,6 +133,5 @@ class TrackerService : Service() {
         const val CHANNEL_ID = "tracker_service"
         private const val NOTIFICATION_ID = 4221
         private const val CHECK_INTERVAL_MS = 30_000L
-        private const val AUTO_SEND_INTERVAL_MS = 5 * 60_000L
     }
 }

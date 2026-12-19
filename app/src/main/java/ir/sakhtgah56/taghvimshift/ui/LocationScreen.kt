@@ -195,7 +195,7 @@ fun LocationScreen(tracker: TrackerClient, onOpenPanel: () -> Unit) {
                             fontWeight = FontWeight.Bold,
                         )
                         Text(
-                            text = "هر ۵ دقیقه + پاسخ فوری به «درخواست موقعیت» پنل",
+                            text = "فقط با درخواست تو؛ هر ۳۰ ثانیه سرور را چک می‌کند",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -211,7 +211,7 @@ fun LocationScreen(tracker: TrackerClient, onOpenPanel: () -> Unit) {
                 if (auto) {
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        text = "سرویس روشن است و با اعلان دائمی اجرا می‌شود.",
+                        text = "سرویس روشن است؛ تا درخواست ندهی هیچ موقعیتی فرستاده نمی‌شود.",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -358,8 +358,8 @@ fun LocationScreen(tracker: TrackerClient, onOpenPanel: () -> Unit) {
             title = { Text("ارسال خودکار موقعیت") },
             text = {
                 Text(
-                    "با روشن کردن این گزینه، این گوشی هر ۵ دقیقه یک بار و همچنین هر زمان از پنل " +
-                        "«درخواست موقعیت» بزنی، موقعیتش را به سرور شخصی تو می‌فرستد. " +
+                    "با روشن کردن این گزینه، این گوشی هر زمان از پنل «درخواست موقعیت» بزنی، " +
+                        "موقعیتش را یک بار به سرور شخصی تو می‌فرستد. هیچ ارسال خودکار دوره‌ای وجود ندارد. " +
                         "یک اعلان دائمی هم در نوار وضعیت نشان داده می‌شود.\n\n" +
                         "فقط روی گوشی خودت یا با اجازهٔ صاحب گوشی روشن کن.",
                 )
