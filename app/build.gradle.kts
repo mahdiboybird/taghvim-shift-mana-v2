@@ -12,8 +12,8 @@ android {
         applicationId = "ir.sakhtgah56.taghvimshift"
         minSdk = 26
         targetSdk = 34
-        versionCode = 4
-        versionName = "2.0.1"
+        versionCode = 5
+        versionName = "2.0.2"
 
         vectorDrawables {
             useSupportLibrary = true

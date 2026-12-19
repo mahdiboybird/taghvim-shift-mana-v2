@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import ir.sakhtgah56.taghvimshift.data.Backup
 import ir.sakhtgah56.taghvimshift.data.Plan
 import ir.sakhtgah56.taghvimshift.data.ShiftType
@@ -116,8 +117,8 @@ private fun CycleStrip(plan: Plan, backup: Backup, currentIndex: Int) {
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
-                            text = type?.shortTitle ?: code,
-                            style = MaterialTheme.typography.labelMedium,
+                            text = calendarShiftLabel(type),
+                            style = MaterialTheme.typography.labelMedium.copy(fontSize = 9.sp),
                             fontWeight = FontWeight.Bold,
                             color = shiftInk(code),
                         )

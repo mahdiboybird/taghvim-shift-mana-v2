@@ -69,3 +69,13 @@ fun patternSummary(plan: Plan, backup: Backup): String {
 
 fun shiftTimeRange(startMinute: Int, endMinute: Int): String =
     "${minuteLabel(startMinute)} تا ${minuteLabel(endMinute)}"
+
+/** برچسب کوتاهِ کامل برای خانه‌های تقویم: روز / عصر / شب / استراحت */
+fun calendarShiftLabel(type: ir.sakhtgah56.taghvimshift.data.ShiftType?): String =
+    when (type?.code?.uppercase()) {
+        "D" -> "روز"
+        "E" -> "عصر"
+        "N" -> "شب"
+        "O" -> "استراحت"
+        else -> type?.shortTitle ?: ""
+    }

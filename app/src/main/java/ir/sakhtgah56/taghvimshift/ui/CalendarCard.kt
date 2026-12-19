@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import ir.sakhtgah56.taghvimshift.data.Backup
 import ir.sakhtgah56.taghvimshift.data.Plan
 import ir.sakhtgah56.taghvimshift.data.ShiftType
@@ -125,12 +126,13 @@ fun MonthCard(engine: ShiftEngine, plan: Plan, backup: Backup, now: LocalDateTim
             }
 
             Row(modifier = Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 4.dp)) {
-                Jalali.WEEKDAY_SHORT.forEachIndexed { index, label ->
+                Jalali.WEEKDAY_NAMES.forEachIndexed { index, label ->
                     Text(
                         text = label,
                         modifier = Modifier.weight(1f),
                         textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp),
+                        maxLines = 1,
                         color = if (index == 6) {
                             MaterialTheme.colorScheme.error.copy(alpha = 0.85f)
                         } else {
@@ -299,26 +301,18 @@ private fun DayCell(
         )
         Spacer(Modifier.height(4.dp))
         Box(Modifier.height(16.dp), contentAlignment = Alignment.Center) {
-            if (type != null && type.working) {
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(5.dp))
-                        .background(accent.copy(alpha = 0.20f))
-                        .padding(horizontal = 6.dp, vertical = 1.dp),
-                ) {
-                    Text(
-                        text = type.shortTitle,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = accent,
-                        fontWeight = FontWeight.Medium,
-                    )
-                }
-            } else {
-                Box(
-                    Modifier
-                        .size(5.dp)
-                        .clip(CircleShape)
-                        .background(accent.copy(alpha = 0.45f)),
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(5.dp))
+                    .background(accent.copy(alpha = if (type != null && type.working) 0.20f else 0.14f))
+                    .padding(horizontal = 4.dp, vertical = 1.dp),
+            ) {
+                Text(
+                    text = calendarShiftLabel(type),
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp),
+                    color = accent,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
                 )
             }
         }
