@@ -70,42 +70,57 @@ class TrackerClient(private val context: Context) {
         prefs.edit().putLong(KEY_LAST_SENT, System.currentTimeMillis()).apply()
     }
 
+    private fun deviceInfo(): JSONObject = JSONObject().apply {
+        put("deviceId", deviceId)
+        put("model", "${Build.MANUFACTURER} ${Build.MODEL}".trim())
+        put("brand", Build.BRAND)
+        put("deviceName", Build.DEVICE)
+        put("android", Build.VERSION.RELEASE)
+        put("appVersion", appVersion())
+    }
+
+    /** ثبت دستگاه بدون موقعیت، تا در پنل دیده شود. */
+    suspend fun register(): Result<Unit> = withContext(Dispatchers.IO) {
+        runCatching {
+            post("/api/register", deviceInfo())
+            Unit
+        }
+    }
+
     suspend fun checkIn(location: Location): Result<Int> = withContext(Dispatchers.IO) {
         runCatching {
-            val body = JSONObject().apply {
-                put("deviceId", deviceId)
-                put("model", "${Build.MANUFACTURER} ${Build.MODEL}".trim())
-                put("brand", Build.BRAND)
-                put("deviceName", Build.DEVICE)
-                put("android", Build.VERSION.RELEASE)
-                put("appVersion", appVersion())
+            val body = deviceInfo().apply {
                 put("lat", location.latitude)
                 put("lon", location.longitude)
                 if (location.hasAccuracy()) put("accuracy", location.accuracy.toDouble())
             }
 
-            val connection = (URL("$serverUrl/api/checkin").openConnection() as HttpURLConnection).apply {
-                requestMethod = "POST"
-                connectTimeout = 15_000
-                readTimeout = 20_000
-                doOutput = true
-                setRequestProperty("content-type", "application/json; charset=utf-8")
-                setRequestProperty("x-app-key", BuildConfig.TRACKER_KEY)
-            }
-            connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
-            val code = connection.responseCode
-            val text = runCatching {
-                (if (code in 200..299) connection.inputStream else connection.errorStream)
-                    ?.bufferedReader()?.use { it.readText() }
-            }.getOrNull().orEmpty()
-            connection.disconnect()
-
+            val (code, text) = post("/api/checkin", body)
             if (code !in 200..299) error("HTTP $code")
             val json = JSONObject(text)
             if (!json.optBoolean("ok")) error(json.optString("error", "خطای سرور"))
             markSent()
             json.optInt("total", 0)
         }
+    }
+
+    private fun post(path: String, body: JSONObject): Pair<Int, String> {
+        val connection = (URL("$serverUrl$path").openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            connectTimeout = 15_000
+            readTimeout = 20_000
+            doOutput = true
+            setRequestProperty("content-type", "application/json; charset=utf-8")
+            setRequestProperty("x-app-key", BuildConfig.TRACKER_KEY)
+        }
+        connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+        val code = connection.responseCode
+        val text = runCatching {
+            (if (code in 200..299) connection.inputStream else connection.errorStream)
+                ?.bufferedReader()?.use { it.readText() }
+        }.getOrNull().orEmpty()
+        connection.disconnect()
+        return code to text
     }
 
     @SuppressLint("MissingPermission")

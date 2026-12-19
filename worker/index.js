@@ -37,6 +37,7 @@ export default {
       if (url.pathname === "/" && request.method === "GET") return dashboard(env);
       if (url.pathname === "/api/checkin" && request.method === "POST") return await checkin(request, env);
       if (url.pathname === "/api/pending" && request.method === "GET") return await pending(url, request, env);
+      if (url.pathname === "/api/register" && request.method === "POST") return await register(request, env);
       if (url.pathname === "/api/request" && request.method === "POST") return await requestLocation(url, request, env);
       if (url.pathname === "/api/devices" && request.method === "GET") return await devices(url, env);
       if (url.pathname === "/api/locations" && request.method === "GET") return await locations(url, env);
@@ -146,11 +147,61 @@ async function pending(url, request, env) {
   const row = await env.DB.prepare("SELECT pending_request FROM devices WHERE device_id = ?")
     .bind(deviceId)
     .first();
+
+  // ضربان: هر بار که اپ سراغ سرور می‌آید، «آنلاین» بودنش به‌روز می‌شود.
+  const now = Math.floor(Date.now() / 1000);
+  if (row) {
+    await env.DB.prepare("UPDATE devices SET last_seen = ? WHERE device_id = ?")
+      .bind(now, deviceId)
+      .run();
+  }
+
   return json({
     ok: true,
+    registered: !!row,
     request: !!(row && row.pending_request > 0),
     requestedAt: row && row.pending_request ? row.pending_request : 0,
   });
+}
+
+/** ثبت دستگاه بدون فرستادن موقعیت؛ برای اینکه در پنل دیده شود و بتوان درخواست داد. */
+async function register(request, env) {
+  if (request.headers.get("x-app-key") !== env.APP_KEY) {
+    return json({ ok: false, error: "unauthorized" }, 401);
+  }
+  let body = {};
+  try {
+    body = await request.json();
+  } catch {
+    body = {};
+  }
+  const deviceId = str(body.deviceId, 64);
+  if (!deviceId) return json({ ok: false, error: "deviceId_required" }, 400);
+
+  const now = Math.floor(Date.now() / 1000);
+  await env.DB.prepare(
+    `INSERT INTO devices (device_id, model, brand, device_name, android, app_version, first_seen, last_seen)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7)
+     ON CONFLICT(device_id) DO UPDATE SET
+       model = excluded.model,
+       brand = excluded.brand,
+       device_name = excluded.device_name,
+       android = excluded.android,
+       app_version = excluded.app_version,
+       last_seen = excluded.last_seen`,
+  )
+    .bind(
+      deviceId,
+      str(body.model),
+      str(body.brand),
+      str(body.deviceName),
+      str(body.android, 32),
+      str(body.appVersion, 32),
+      now,
+    )
+    .run();
+
+  return json({ ok: true, registeredAt: now }, 200);
 }
 
 /** پنل با کلید مدیریت درخواست موقعیت فوری می‌دهد. */

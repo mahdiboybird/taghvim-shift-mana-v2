@@ -49,6 +49,10 @@ class TrackerService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         scope.launch {
+            // یک بار دستگاه را (بدون موقعیت) در پنل ثبت کن تا بتوان درخواست داد.
+            runCatching { client.register() }
+        }
+        scope.launch {
             while (isActive) {
                 runCatching { tick() }
                 delay(CHECK_INTERVAL_MS)
