@@ -430,11 +430,12 @@ function renderHero(){
   const target = active ? active.slot.end : (st.next ? st.next.start : null);
   const remaining = target ? Math.max(0, target - now) : null;
 
+  const teamLabel = 'تیم ' + state.team;
   const dutyText = active
-    ? 'در حال شیفت · ' + active.type.title
-    : mode[0] === 'B' ? t.title + ' · امروز'
-    : mode[0] === 'C' ? 'شیفت امروز تمام شد'
-    : 'استراحت';
+    ? active.type.title + ' · ' + teamLabel + ' در حال کار'
+    : mode[0] === 'B' ? t.title + ' · ' + teamLabel + ' — هنوز شروع نشده'
+    : mode[0] === 'C' ? 'شیفت امروز تمام شد · ' + teamLabel
+    : 'استراحت · ' + teamLabel;
   const dutyCode = active ? active.code : st.todayCode;
   const cdLabel = active
     ? 'مانده تا پایان شیفت'
