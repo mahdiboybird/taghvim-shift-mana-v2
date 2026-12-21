@@ -65,4 +65,4 @@ const subdomain = await api(`/accounts/${ACCOUNT}/workers/scripts/${NAME}/subdom
 });
 console.log("subdomain:", subdomain.success, JSON.stringify(subdomain.result));
 
-console.log(`URL: https://${NAME}.mahdiboybird.workers.dev`);
+console.log(`URL: https://${NAME}.mti9.workers.dev`);
