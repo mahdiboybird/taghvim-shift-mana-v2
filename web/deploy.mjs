@@ -8,7 +8,20 @@ if (!token) {
   process.exit(1);
 }
 
-const html = fs.readFileSync(new URL("./index.html", import.meta.url), "utf8");
+const htmlRaw = fs.readFileSync(new URL("./index.html", import.meta.url), "utf8");
+
+// فونت وزیرمتن را داخل همان صفحه جاسازی می‌کنیم (بدون درخواست خارجی)
+const fontPath = new URL("../app/src/main/res/font/vazirmatn_regular.ttf", import.meta.url);
+let fontCss = "";
+try {
+  const base64 = fs.readFileSync(fontPath).toString("base64");
+  fontCss =
+    "@font-face{font-family:Vazirmatn;src:url(data:font/ttf;base64," + base64 +
+    ") format('truetype');font-weight:100 900;font-style:normal;font-display:swap}";
+} catch (error) {
+  console.warn("font not found, using system fonts");
+}
+const html = htmlRaw.replace("/*__VAZIRMATN__*/", fontCss);
 
 const script = `const HTML = ${JSON.stringify(html)};
 

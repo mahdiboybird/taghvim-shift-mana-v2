@@ -120,6 +120,9 @@ fun SettingsScreen(
                         Text(text = "تلگرام: ${Credits.TELEGRAM}", style = MaterialTheme.typography.labelMedium)
                     }
                 }
+                TextButton(onClick = { openUrl(context, Credits.WEB_URL) }) {
+                    Text(text = "نسخهٔ وب: mana.mahdiboybird.workers.dev", style = MaterialTheme.typography.labelMedium)
+                }
                 Text(
                     text = "نسخه ${Credits.VERSION.toFaDigits()}",
                     style = MaterialTheme.typography.labelSmall,
