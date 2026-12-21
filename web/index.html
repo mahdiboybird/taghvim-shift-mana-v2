@@ -228,9 +228,8 @@
   footer b{ font-size:14px; }
   .ver{ font-size:11px; }
 /* ---------- ساعت زنده و وضعیت شیفت ---------- */
-  .clock{ display:flex; align-items:baseline; justify-content:center; gap:7px; margin:16px 0 4px; font-variant-numeric:tabular-nums; direction:ltr; }
-  .clock #clock-hm{ font-size:clamp(36px,9.6vw,48px); font-weight:800; line-height:1; letter-spacing:0; text-shadow:0 2px 18px rgba(120,200,255,.28); }
-  .clock #clock-ss{ font-size:18px; font-weight:800; padding:3px 9px; border-radius:11px; background:rgba(255,255,255,.15); color:#e6fbff; }
+  .clock{ text-align:center; margin:16px 0 2px; direction:ltr; }
+  .clock #clock{ display:inline-block; font-size:clamp(38px,10.4vw,52px); font-weight:800; line-height:1.1; letter-spacing:1px; font-variant-numeric:tabular-nums; text-shadow:0 2px 20px rgba(120,200,255,.28); }
   .duty{ display:inline-block; margin-top:12px; background:#f3f8ff; border-radius:13px; padding:8px 16px; font-weight:800; font-size:15.5px; }
   .duty[data-code="D"]{ color:#7a4e00; }
   .duty[data-code="E"]{ color:#5e3483; }
@@ -445,8 +444,7 @@ function renderHero(){
     '<div class="overline">تقویم شیفت مانا</div>' +
     '<div class="date-row"><span class="date">' + fa(j.d) + ' ' + MONTHS[j.m-1] + ' ' + fa(j.y) + '</span>' +
       '<span class="wd">' + WEEKDAYS[wd(todayJdn)] + '</span></div>' +
-    '<div class="clock"><span id="clock-hm">' + fa(pad2(now.getHours()) + ':' + pad2(now.getMinutes())) + '</span>' +
-      '<span class="sec" id="clock-ss">' + fa(pad2(now.getSeconds())) + '</span></div>' +
+    '<div class="clock"><span id="clock">' + fa(pad2(now.getHours()) + ':' + pad2(now.getMinutes()) + ':' + pad2(now.getSeconds())) + '</span></div>' +
     '<div class="duty" data-code="' + dutyCode + '">' + dutyText + '</div>' +
     '<div class="count"><span>' + cdLabel + '</span> <b id="cd">' + (remaining === null ? '—' : fmtCountdown(remaining)) + '</b></div>' +
     '<div class="hours">' + (working ? timeLabel(t.start) + ' تا ' + timeLabel(t.end) : 'امروز شیفتی ثبت نشده') + '</div>';
@@ -475,10 +473,8 @@ function updateLive(){
   const anchor = PLANS.find(p => p.team === state.team).anchor;
   const st = statusOf(now, todayJdn, anchor);
 
-  const hm = document.getElementById('clock-hm');
-  const ss = document.getElementById('clock-ss');
-  if (hm) hm.textContent = fa(pad2(now.getHours()) + ':' + pad2(now.getMinutes()));
-  if (ss) ss.textContent = fa(pad2(now.getSeconds()));
+  const clock = document.getElementById('clock');
+  if (clock) clock.textContent = fa(pad2(now.getHours()) + ':' + pad2(now.getMinutes()) + ':' + pad2(now.getSeconds()));
 
   if (heroSignature(now, st, todayJdn) !== lastSignature){ renderHero(); return; }
 
@@ -612,7 +608,7 @@ function renderTeamsTable(){
 
 function renderAll(){
   renderHero(); renderTeams(); renderCalendar(); renderUpcoming(); renderTeamsTable();
-  document.getElementById("ver").textContent = "نسخه وب ۱٫۳ · " + fa(PATTERN.length) + " روزه";
+  document.getElementById("ver").textContent = "نسخه وب ۱٫۴ · " + fa(PATTERN.length) + " روزه";
 }
 
 /* ---------------- تعامل ---------------- */
