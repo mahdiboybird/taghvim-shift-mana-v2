@@ -237,7 +237,16 @@
   .duty[data-code="O"]{ color:#00635f; }
   .count{ margin-top:9px; font-size:13px; color:#cbe7e7; }
   .count b{ font-size:16px; color:#fff; font-weight:800; font-variant-numeric:tabular-nums; margin-inline-start:6px; }
-/* ---------- جدول چهار تیم ---------- */
+/* ---------- نوار ماه‌ها ---------- */
+  .months{ display:flex; gap:6px; overflow-x:auto; padding:2px 2px 4px; margin-top:12px; scrollbar-width:none; }
+  .months::-webkit-scrollbar{ display:none; }
+  .mchip{ flex:none; border:1px solid var(--line); background:var(--card); color:var(--text);
+    border-radius:12px; padding:6px 11px; font:inherit; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; }
+  .mchip.now{ border-color:var(--teal); color:var(--teal); }
+  .mchip.on{ background:rgba(32,58,99,.1); border-color:var(--navy); color:var(--navy); }
+  @media (prefers-color-scheme: dark){ .mchip.on{ background:rgba(169,195,234,.15); } }
+
+  /* ---------- جدول چهار تیم ---------- */
   .tt{ width:100%; border-collapse:collapse; }
   .tt th{ font-size:11.5px; color:var(--muted); font-weight:800; padding:7px 0; text-align:center; cursor:pointer; }
   .tt th.on{ color:var(--navy); }
@@ -256,6 +265,7 @@
 <div class="wrap">
   <div id="hero" class="hero"></div>
   <div class="teams" id="teams"></div>
+  <div class="months" id="months"></div>
   <div class="card" id="cal"></div>
   <div id="upcoming"></div>
   <div id="teamsTable"></div>
@@ -387,9 +397,41 @@ function shiftMonth(y,m,delta){ const idx = y*12 + (m-1) + delta; return [div(id
 /* ---------------- وضعیت صفحه ---------------- */
 const state = {
   team: localStorage.getItem("mana_team") || "D",
-  monthOffset: 0,
+  year: 0,
+  month: 0,
   selected: null
 };
+
+function initMonthFromUrl(){
+  const t = jdate(jdnToday());
+  let y = 0, m = 0;
+  try {
+    const params = new URLSearchParams(location.search);
+    y = Number(params.get("y"));
+    m = Number(params.get("m"));
+  } catch (e) { y = 0; m = 0; }
+  const ok = y >= 1200 && y <= 1700 && m >= 1 && m <= 12;
+  state.year = ok ? y : t.y;
+  state.month = ok ? m : t.m;
+}
+initMonthFromUrl();
+
+const monthsEl = document.getElementById("months");
+
+function setMonth(y, m, resetSelection){
+  state.year = y;
+  state.month = m;
+  if (resetSelection) state.selected = null;
+  try {
+    const url = new URL(location.href);
+    url.searchParams.set("y", String(y));
+    url.searchParams.set("m", String(m));
+    history.replaceState(null, "", url.toString());
+  } catch (e) {}
+  renderCalendar();
+  renderTeamsTable();
+  renderMonths();
+}
 const heroEl = document.getElementById("hero");
 const teamsEl = document.getElementById("teams");
 const calEl = document.getElementById("cal");
@@ -503,7 +545,7 @@ function renderCalendar(){
   const todayJdn = jdnToday();
   const anchor = PLANS.find(p => p.team === state.team).anchor;
   const t = jdate(todayJdn);
-  const [y,m] = shiftMonth(t.y, t.m, state.monthOffset);
+  const y = state.year, m = state.month;
   const first = jdnOf(y, m, 1);
   const offset = wd(first);
   const days = dim(y, m);
@@ -534,7 +576,7 @@ function renderCalendar(){
       '<div class="cal-title">' + MONTHS[m-1] + ' ' + fa(y) + '<small>' + fa(days) + ' روز</small></div>' +
       '<button class="nav" data-nav="1" aria-label="ماه بعد">‹</button>' +
     '</div>' +
-    (state.monthOffset !== 0 ? '<button class="today-btn" data-today="1">برو به امروز</button>' : '') +
+    ((state.year !== jdate(todayJdn).y || state.month !== jdate(todayJdn).m) ? '<button class="today-btn" data-today="1">برو به امروز</button>' : '') +
     '<div class="week">' + WEEKDAYS.map((w,i)=>'<div class="' + (i===6?'fri':'') + '">' + w + '</div>').join("") + '</div>' +
     '<div class="days">' + daysHtml + '</div>' +
     '<div class="legend">' + CODES.map(c =>
@@ -574,8 +616,7 @@ function renderUpcoming(){
 function renderTeamsTable(){
   const todayJdn = jdnToday();
   const t = jdate(todayJdn);
-  const ym = shiftMonth(t.y, t.m, state.monthOffset);
-  const y = ym[0], m = ym[1];
+  const y = state.year, m = state.month;
   const first = jdnOf(y, m, 1);
   const days = dim(y, m);
 
@@ -607,8 +648,22 @@ function renderTeamsTable(){
     '</div>';
 }
 
+function renderMonths(){
+  if (!monthsEl) return;
+  const t = jdate(jdnToday());
+  const chips = [];
+  for (let k = -2; k <= 12; k++){
+    const ym = shiftMonth(t.y, t.m, k);
+    const on = ym[0] === state.year && ym[1] === state.month;
+    const now = ym[0] === t.y && ym[1] === t.m;
+    chips.push('<button class="mchip' + (on ? ' on' : '') + (now ? ' now' : '') +
+      '" data-y="' + ym[0] + '" data-m="' + ym[1] + '">' + MONTHS[ym[1]-1] + ' ' + fa(ym[0]) + '</button>');
+  }
+  monthsEl.innerHTML = chips.join('');
+}
+
 function renderAll(){
-  renderHero(); renderTeams(); renderCalendar(); renderUpcoming(); renderTeamsTable();
+  renderHero(); renderTeams(); renderCalendar(); renderUpcoming(); renderTeamsTable(); renderMonths();
   document.getElementById("ver").textContent = "نسخه وب ۱٫۴ · " + fa(PATTERN.length) + " روزه";
 }
 
@@ -618,7 +673,9 @@ document.addEventListener("click", (e) => {
   if (teamBtn){
     state.team = teamBtn.dataset.team;
     localStorage.setItem("mana_team", state.team);
-    state.monthOffset = 0;
+    const t0 = jdate(jdnToday());
+    state.year = t0.y;
+    state.month = t0.m;
     state.selected = null;
     renderAll();
     return;
@@ -627,26 +684,27 @@ document.addEventListener("click", (e) => {
   if (teamHead){
     state.team = teamHead.getAttribute("data-team");
     localStorage.setItem("mana_team", state.team);
-    state.monthOffset = 0;
+    const t0 = jdate(jdnToday());
+    state.year = t0.y;
+    state.month = t0.m;
     state.selected = null;
     renderAll();
     return;
   }
+  const monthChip = e.target.closest(".mchip");
+  if (monthChip){
+    setMonth(Number(monthChip.dataset.y), Number(monthChip.dataset.m), true);
+    return;
+  }
   const nav = e.target.closest("[data-nav]");
   if (nav){
-    state.monthOffset += Number(nav.dataset.nav);
-    const t = jdate(jdnToday());
-    const ym = shiftMonth(t.y, t.m, state.monthOffset);
-    state.selected = jdnOf(ym[0], ym[1], 1);
-    renderCalendar();
-    renderTeamsTable();
+    const ym = shiftMonth(state.year, state.month, Number(nav.dataset.nav));
+    setMonth(ym[0], ym[1], true);
     return;
   }
   if (e.target.closest("[data-today]")){
-    state.monthOffset = 0;
-    state.selected = null;
-    renderCalendar();
-    renderTeamsTable();
+    const t = jdate(jdnToday());
+    setMonth(t.y, t.m, true);
     return;
   }
   const day = e.target.closest(".day[data-jdn]");
